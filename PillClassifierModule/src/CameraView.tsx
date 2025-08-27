@@ -1,7 +1,6 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { View, TouchableOpacity, Text, StyleSheet, Alert } from 'react-native';
-import { Camera, useCameraDevices, useFrameProcessor } from 'react-native-vision-camera';
-import { runOnJS } from 'react-native-reanimated';
+import { Camera, useCameraDevices } from 'react-native-vision-camera';
 
 interface CameraViewProps {
   onPhotoTaken: (photoPath: string) => void;
@@ -14,14 +13,14 @@ export const CameraView: React.FC<CameraViewProps> = ({
 }) => {
   const camera = useRef<Camera>(null);
   const devices = useCameraDevices();
-  const device = devices.back;
+  const device = devices.find(d => d.position === 'back');
   const [hasPermission, setHasPermission] = useState(false);
 
   React.useEffect(() => {
     const checkPermission = async () => {
       const cameraPermission = await Camera.requestCameraPermission();
       setHasPermission(cameraPermission === 'granted');
-      
+
       if (cameraPermission !== 'granted') {
         Alert.alert(
           'Camera Permission Required',
@@ -43,7 +42,6 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
     try {
       const photo = await camera.current.takePhoto({
-        qualityPrioritization: 'quality',
         flash: 'off',
       });
 

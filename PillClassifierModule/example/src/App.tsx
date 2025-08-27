@@ -41,12 +41,12 @@ export default function App() {
     <View style={styles.container}>
       <Text style={styles.title}>Pill Classifier Module</Text>
       <Text style={styles.result}>Multiply Result: {result}</Text>
-      
+
       <PillClassifier
         onPress={handlePillClassifierPress}
         title="Test Pill Classifier"
       />
-      
+
       <TouchableOpacity style={styles.cameraButton} onPress={handleCameraPress}>
         <Text style={styles.cameraButtonText}>Open Camera</Text>
       </TouchableOpacity>
