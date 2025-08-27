@@ -1,0 +1,17 @@
+{
+  "cxxNamespace": ["pillclassifier_module"],
+  "ios": {
+    "iosModuleName": "PillClassifierModule"
+  },
+  "android": {
+    "androidNamespace": ["pillclassifier","module"],
+    "androidCxxLibName": "pillclassifier_module"
+  },
+  "autolinking": {
+    "PillClassifierModule": {
+      "swift": "PillClassifierModule",
+      "kotlin": "PillClassifierModule"
+    }
+  },
+  "ignorePaths": ["node_modules"]
+}
