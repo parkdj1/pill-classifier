@@ -32,11 +32,26 @@ interface PillCharacteristics {
 interface PillClassifierNavigatorProps {
     onResults?: (results: PillMatch[]) => void;
     onError?: (error: string) => void;
+    userId?: string;
+    prescriptionList?: Array<{
+        id: string;
+        name: string;
+        dosage: string;
+        frequency: string;
+    }>;
+    userPreferences?: {
+        language?: string;
+        theme?: 'light' | 'dark';
+        notifications?: boolean;
+    };
 }
 
 export const PillClassifierNavigator: React.FC<PillClassifierNavigatorProps> = ({
     onResults,
-    onError
+    onError,
+    userId,
+    prescriptionList,
+    userPreferences
 }) => {
     const [currentScreen, setCurrentScreen] = useState<Screen>('camera');
     const [photoPath, setPhotoPath] = useState<string | null>(null);
@@ -101,6 +116,21 @@ export const PillClassifierNavigator: React.FC<PillClassifierNavigatorProps> = (
                     imprint: 'TYLENOL'
                 }
             ];
+
+            // Add user context to results if available
+            if (userId) {
+                console.log(`Processing pill for user: ${userId}`);
+            }
+
+            if (prescriptionList && prescriptionList.length > 0) {
+                console.log(`User has ${prescriptionList.length} existing prescriptions`);
+                // You could cross-reference with existing prescriptions here
+            }
+
+            if (userPreferences) {
+                console.log(`User preferences:`, userPreferences);
+                // You could apply user preferences here (theme, language, etc.)
+            }
 
             setResults(mockResults);
             onResults?.(mockResults);
