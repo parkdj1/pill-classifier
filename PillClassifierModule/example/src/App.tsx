@@ -1,5 +1,5 @@
 import { Text, View, StyleSheet, Alert, TouchableOpacity, ScrollView, Platform } from 'react-native';
-import { multiply, PillClassifier, PillClassifierNavigator, PillClassifierViewManager } from '@pill-classifier/module';
+import { multiply, PillClassifier, PillClassifierNavigator, PillClassifierViewManager, pillClassifierService } from '@pill-classifier/module';
 import { useState } from 'react';
 
 const result = multiply(3, 7);
@@ -77,6 +77,41 @@ export default function App() {
     }
   };
 
+  const handleServiceTestPress = async () => {
+    try {
+      console.log('Testing pill classifier service...');
+
+      // Test health check
+      const healthResult = await pillClassifierService.healthCheck();
+      console.log('Health check result:', healthResult);
+
+      // Test manual input classification
+      const manualInputResult = await pillClassifierService.classifyManualInput({
+        pillData: {
+          color: 'White',
+          shape: 'Round',
+          imprint: 'ASPIRIN',
+          size: 'Medium',
+          dosage: '325mg',
+          manufacturer: 'Bayer',
+          description: 'White round pill with ASPIRIN imprint'
+        },
+        userId: 'test-user-123',
+        userPreferences: {
+          language: 'en',
+          theme: 'light',
+          notifications: true
+        }
+      });
+
+      console.log('Manual input result:', manualInputResult);
+      Alert.alert('Service Test', `Success! Found ${manualInputResult.matches.length} matches`);
+    } catch (error) {
+      console.error('Service test error:', error);
+      Alert.alert('Service Test Error', `Error: ${error}`);
+    }
+  };
+
   const handleResults = (results: PillMatch[]) => {
     setLastResults(results);
     Alert.alert(
@@ -123,6 +158,12 @@ export default function App() {
       <TouchableOpacity style={styles.nativePropsButton} onPress={handleNativeModuleWithPropsPress}>
         <Text style={styles.nativePropsButtonText}>
           Open Native Module with Props ({Platform.OS.toUpperCase()})
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.serviceTestButton} onPress={handleServiceTestPress}>
+        <Text style={styles.serviceTestButtonText}>
+          Test Pill Classifier Service ({Platform.OS.toUpperCase()})
         </Text>
       </TouchableOpacity>
 
@@ -203,6 +244,18 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   nativePropsButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  serviceTestButton: {
+    backgroundColor: '#4CAF50',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginTop: 12,
+  },
+  serviceTestButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
