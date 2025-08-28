@@ -9,28 +9,24 @@ import {
     Alert,
     KeyboardAvoidingView,
     Platform,
+    ActivityIndicator,
 } from 'react-native';
-
-interface PillCharacteristics {
-    color: string;
-    shape: string;
-    imprint: string;
-    size: string;
-    dosage: string;
-    manufacturer: string;
-    description: string;
-}
+import type { ManualInputData } from './services/PillClassifierService';
 
 interface ManualInputProps {
-    onSubmit: (characteristics: PillCharacteristics) => void;
+    onSubmit: (data: ManualInputData) => void;
     onBack: () => void;
+    isProcessing: boolean;
+    error: string | null;
 }
 
 export const ManualInput: React.FC<ManualInputProps> = ({
     onSubmit,
     onBack,
+    isProcessing,
+    error,
 }) => {
-    const [characteristics, setCharacteristics] = useState<PillCharacteristics>({
+    const [characteristics, setCharacteristics] = useState<ManualInputData>({
         color: '',
         shape: '',
         imprint: '',
@@ -40,7 +36,7 @@ export const ManualInput: React.FC<ManualInputProps> = ({
         description: '',
     });
 
-    const handleInputChange = (field: keyof PillCharacteristics, value: string) => {
+    const handleInputChange = (field: keyof ManualInputData, value: string) => {
         setCharacteristics(prev => ({
             ...prev,
             [field]: value,
@@ -50,7 +46,7 @@ export const ManualInput: React.FC<ManualInputProps> = ({
     const handleSubmit = () => {
         // Validate required fields
         const requiredFields = ['color', 'shape', 'imprint'];
-        const missingFields = requiredFields.filter(field => !characteristics[field as keyof PillCharacteristics]);
+        const missingFields = requiredFields.filter(field => !characteristics[field as keyof ManualInputData]);
 
         if (missingFields.length > 0) {
             Alert.alert(
@@ -83,6 +79,12 @@ export const ManualInput: React.FC<ManualInputProps> = ({
                 <Text style={styles.description}>
                     Enter the pill characteristics to help identify the medication
                 </Text>
+
+                {error && (
+                    <View style={styles.errorContainer}>
+                        <Text style={styles.errorText}>Error: {error}</Text>
+                    </View>
+                )}
 
                 <View style={styles.form}>
                     <View style={styles.inputGroup}>
@@ -168,13 +170,26 @@ export const ManualInput: React.FC<ManualInputProps> = ({
 
             <View style={styles.footer}>
                 <TouchableOpacity
-                    style={[styles.submitButton, !isFormValid && styles.submitButtonDisabled]}
+                    style={[
+                        styles.submitButton,
+                        (!isFormValid || isProcessing) && styles.submitButtonDisabled,
+                    ]}
                     onPress={handleSubmit}
-                    disabled={!isFormValid}
+                    disabled={!isFormValid || isProcessing}
                 >
-                    <Text style={[styles.submitButtonText, !isFormValid && styles.submitButtonTextDisabled]}>
-                        Search Pills
-                    </Text>
+                    {isProcessing ? (
+                        <View style={styles.processingContainer}>
+                            <ActivityIndicator size="small" color="#fff" />
+                            <Text style={styles.submitButtonText}>Processing...</Text>
+                        </View>
+                    ) : (
+                        <Text style={[
+                            styles.submitButtonText,
+                            (!isFormValid || isProcessing) && styles.submitButtonTextDisabled,
+                        ]}>
+                            Search Pills
+                        </Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </KeyboardAvoidingView>
@@ -270,5 +285,24 @@ const styles = StyleSheet.create({
     },
     submitButtonTextDisabled: {
         color: '#999',
+    },
+    errorContainer: {
+        backgroundColor: '#ffebee',
+        borderRadius: 8,
+        padding: 12,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: '#ef5350',
+    },
+    errorText: {
+        color: '#d32f2f',
+        fontSize: 14,
+        fontWeight: '500',
+    },
+    processingContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
     },
 });

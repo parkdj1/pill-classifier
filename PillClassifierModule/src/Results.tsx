@@ -1,35 +1,25 @@
 import React from 'react';
 import { View, Image, TouchableOpacity, Text, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
-
-interface PillMatch {
-  id: string;
-  name: string;
-  confidence: number;
-  description?: string;
-  imageUrl?: string;
-  dosage?: string;
-  manufacturer?: string;
-  color?: string;
-  shape?: string;
-  imprint?: string;
-}
+import type { PillMatch } from './services/PillClassifierService';
 
 interface ResultsProps {
-  photoPath: string;
-  onRetake: () => void;
-  onProcess?: () => void;
-  onManualInput?: () => void;
-  isProcessing?: boolean;
-  results?: PillMatch[];
+  photoPath: string | null;
+  results: PillMatch[];
+  isProcessing: boolean;
+  error: string | null;
+  onProcess: () => void;
+  onManualInput: () => void;
+  onBackToCamera: () => void;
 }
 
 export const Results: React.FC<ResultsProps> = ({
   photoPath,
-  onRetake,
+  results,
+  isProcessing,
+  error,
   onProcess,
   onManualInput,
-  isProcessing = false,
-  results = []
+  onBackToCamera
 }) => {
   const renderPillMatch = ({ item }: { item: PillMatch }) => (
     <View style={styles.pillMatchCard}>
@@ -88,11 +78,18 @@ export const Results: React.FC<ResultsProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
-        <Image source={{ uri: `file://${photoPath}` }} style={styles.image} />
+        {photoPath && <Image source={{ uri: `file://${photoPath}` }} style={styles.image} />}
       </View>
 
       <View style={styles.content}>
-        {isProcessing ? (
+        {error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>Error: {error}</Text>
+            <TouchableOpacity style={styles.retryButton} onPress={onProcess}>
+              <Text style={styles.retryButtonText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : isProcessing ? (
           <View style={styles.processingContainer}>
             <ActivityIndicator size="large" color="#007AFF" />
             <Text style={styles.processingText}>Analyzing pill image...</Text>
@@ -125,7 +122,7 @@ export const Results: React.FC<ResultsProps> = ({
       </View>
 
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.retakeButton} onPress={onRetake}>
+        <TouchableOpacity style={styles.retakeButton} onPress={onBackToCamera}>
           <Text style={styles.retakeButtonText}>Retake Photo</Text>
         </TouchableOpacity>
 
@@ -342,6 +339,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   manualButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#dc3545',
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+  retryButton: {
+    backgroundColor: '#007AFF',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+  },
+  retryButtonText: {
     color: '#fff',
     fontSize: 14,
     fontWeight: '600',
