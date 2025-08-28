@@ -2,24 +2,212 @@
 
 pill classifier module
 
+## Features
+
+- **Camera Integration**: Take photos of pills using device camera
+- **Image Classification**: Upload images to backend for pill identification
+- **Manual Input**: Enter pill characteristics manually for classification
+- **Results Display**: Show pill matches with confidence scores and details
+- **Native Module Integration**: Present as native modal/activity on iOS and Android
+- **User Context**: Pass user data and preferences for personalized results
+- **API Service**: Comprehensive service class for backend communication
+- **Error Handling**: Robust error handling with retry logic
+- **TypeScript Support**: Full type safety throughout the module
+
 ## Installation
 
-```sh
-npm install @pill-classifier/module react-native-nitro-modules react-native-vision-camera react-native-reanimated
+### Installation and Setup
 
-> `react-native-nitro-modules` is required as this library relies on [Nitro Modules](https://nitro.margelo.com/).
-> `react-native-vision-camera` is required for camera functionality.
-> `react-native-reanimated` is required for camera frame processing.
+1. **Install the package**:
+   ```bash
+   npm install @pill-classifier/module
+   ```
+
+2. **Link the native modules** (if using React Native CLI):
+   ```bash
+   npx react-native link @pill-classifier/module
+   ```
+
+3. **For iOS** (if using CocoaPods):
+   ```bash
+   cd ios && pod install
+   ```
+
+4. **For Android**: The module should be automatically included in your build.
+
+### API Service Configuration
+
+The module includes a comprehensive service class for backend communication:
+
+```javascript
+import { pillClassifierService, PillClassifierService } from '@pill-classifier/module';
+
+// Configure the service (optional)
+const customService = new PillClassifierService({
+  baseUrl: 'https://your-api-endpoint.com/v1',
+  timeout: 30000,
+  retryAttempts: 3,
+  retryDelay: 1000,
+});
+
+// Set authentication token
+pillClassifierService.setAuthToken('your-auth-token');
 ```
 
 ## Usage
 
-### Native Module Functions
+### Basic Component Usage
 
-```js
-import { multiply } from '@pill-classifier/module';
+```jsx
+import { PillClassifierNavigator } from '@pill-classifier/module';
 
-const result = multiply(3, 7);
+function App() {
+  const handleResults = (results) => {
+    console.log('Pill classification results:', results);
+  };
+
+  const handleError = (error) => {
+    console.error('Error:', error);
+  };
+
+  return (
+    <PillClassifierNavigator
+      onResults={handleResults}
+      onError={handleError}
+      userId="user123"
+      prescriptionList={[
+        {
+          id: '1',
+          name: 'Lisinopril 10mg',
+          dosage: '10mg',
+          frequency: 'Once daily'
+        }
+      ]}
+      userPreferences={{
+        language: 'en',
+        theme: 'light',
+        notifications: true
+      }}
+    />
+  );
+}
+```
+
+### API Service Usage
+
+#### Image Classification
+
+```javascript
+import { pillClassifierService } from '@pill-classifier/module';
+
+// Upload image for classification
+try {
+  const response = await pillClassifierService.uploadImage({
+    imageUri: 'file://path/to/image.jpg',
+    userId: 'user123',
+    prescriptionList: [
+      {
+        id: '1',
+        name: 'Lisinopril 10mg',
+        dosage: '10mg',
+        frequency: 'Once daily'
+      }
+    ],
+    userPreferences: {
+      language: 'en',
+      theme: 'light',
+      notifications: true
+    }
+  });
+
+  console.log('Classification results:', response.matches);
+} catch (error) {
+  console.error('Classification error:', error);
+}
+```
+
+#### Manual Input Classification
+
+```javascript
+// Classify pill based on manual input
+try {
+  const response = await pillClassifierService.classifyManualInput({
+    pillData: {
+      color: 'White',
+      shape: 'Round',
+      imprint: 'ASPIRIN',
+      size: 'Medium',
+      dosage: '325mg',
+      manufacturer: 'Bayer',
+      description: 'White round pill with ASPIRIN imprint'
+    },
+    userId: 'user123',
+    userPreferences: {
+      language: 'en',
+      theme: 'light',
+      notifications: true
+    }
+  });
+
+  console.log('Manual classification results:', response.matches);
+} catch (error) {
+  console.error('Manual classification error:', error);
+}
+```
+
+#### Health Check
+
+```javascript
+// Check API health
+try {
+  const health = await pillClassifierService.healthCheck();
+  console.log('API Status:', health.status);
+  console.log('API Version:', health.version);
+} catch (error) {
+  console.error('Health check failed:', error);
+}
+```
+
+#### Get Classification History
+
+```javascript
+// Get user's classification history
+try {
+  const history = await pillClassifierService.getClassificationHistory('user123', 10);
+  console.log('Classification history:', history.history);
+} catch (error) {
+  console.error('Failed to get history:', error);
+}
+```
+
+#### Error Handling
+
+The service provides comprehensive error handling with standardized error codes:
+
+```javascript
+try {
+  const response = await pillClassifierService.uploadImage(request);
+} catch (error) {
+  switch (error.code) {
+    case 'NETWORK_ERROR':
+      console.log('Network connection failed');
+      break;
+    case 'TIMEOUT_ERROR':
+      console.log('Request timed out');
+      break;
+    case 'UNAUTHORIZED':
+      console.log('Authentication required');
+      break;
+    case 'RATE_LIMITED':
+      console.log('Too many requests');
+      break;
+    case 'SERVER_ERROR':
+      console.log('Server error occurred');
+      break;
+    default:
+      console.log('Unknown error:', error.message);
+  }
+}
 ```
 
 ### React Components
@@ -61,6 +249,31 @@ try {
   const result = await PillClassifierViewManager.showPillClassifierView();
   console.log('Native module result:', result);
   // result: { success: true, message: "Pill Classifier view presented successfully" }
+} catch (error) {
+  console.error('Native module error:', error);
+}
+
+// Show pill classifier with initial properties (user context)
+try {
+  const initialProperties = {
+    userId: 'user123',
+    prescriptionList: [
+      {
+        id: '1',
+        name: 'Lisinopril 10mg',
+        dosage: '10mg',
+        frequency: 'Once daily'
+      }
+    ],
+    userPreferences: {
+      language: 'en',
+      theme: 'light',
+      notifications: true
+    }
+  };
+
+  const result = await PillClassifierViewManager.showPillClassifierViewWithProps(initialProperties);
+  console.log('Native module result:', result);
 } catch (error) {
   console.error('Native module error:', error);
 }
@@ -124,6 +337,26 @@ import { CameraView, Results, ManualInput } from '@pill-classifier/module';
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `showPillClassifierView()` | `Promise<{success: boolean, message: string}>` | Shows pill classifier as a native modal/activity |
+| `showPillClassifierViewWithProps(initialProperties)` | `Promise<{success: boolean, message: string}>` | Shows pill classifier with user context and initial properties |
+
+#### InitialProperties Interface
+```typescript
+interface InitialProperties {
+  userId?: string;
+  prescriptionList?: Array<{
+    id: string;
+    name: string;
+    dosage: string;
+    frequency: string;
+  }>;
+  userPreferences?: {
+    language?: string;
+    theme?: 'light' | 'dark';
+    notifications?: boolean;
+  };
+  [key: string]: any;
+}
+```
 
 #### CameraView
 | Prop | Type | Default | Description |
@@ -177,6 +410,75 @@ interface PillCharacteristics {
   description: string;
 }
 ```
+
+## API Types
+
+### PillClassificationResponse
+```typescript
+interface PillClassificationResponse {
+  success: boolean;
+  matches: PillMatch[];
+  processingTime?: number;
+  imageUrl?: string;
+  message?: string;
+}
+```
+
+### PillMatch
+```typescript
+interface PillMatch {
+  id: string;
+  name: string;
+  confidence: number;
+  description?: string;
+  imageUrl?: string;
+  dosage?: string;
+  manufacturer?: string;
+  color?: string;
+  shape?: string;
+  imprint?: string;
+  genericName?: string;
+  activeIngredients?: string[];
+  warnings?: string[];
+  interactions?: string[];
+  sideEffects?: string[];
+}
+```
+
+### ManualInputData
+```typescript
+interface ManualInputData {
+  color: string;
+  shape: string;
+  imprint: string;
+  size: string;
+  dosage: string;
+  manufacturer: string;
+  description: string;
+  additionalNotes?: string;
+}
+```
+
+### ApiError
+```typescript
+interface ApiError {
+  code: string;
+  message: string;
+  details?: any;
+}
+```
+
+### Error Codes
+- `NETWORK_ERROR`: Network connection failed
+- `TIMEOUT_ERROR`: Request timed out
+- `BAD_REQUEST`: Invalid request data
+- `UNAUTHORIZED`: Authentication required
+- `FORBIDDEN`: Access denied
+- `NOT_FOUND`: Resource not found
+- `RATE_LIMITED`: Too many requests
+- `SERVER_ERROR`: Internal server error
+- `SERVICE_UNAVAILABLE`: Service temporarily unavailable
+- `UNKNOWN_ERROR`: Unknown error occurred
 
 ## Features
 
