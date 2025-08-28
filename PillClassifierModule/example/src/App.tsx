@@ -41,6 +41,42 @@ export default function App() {
     }
   };
 
+  const handleNativeModuleWithPropsPress = async () => {
+    try {
+      console.log('Attempting to call native module with props...');
+
+      const initialProperties = {
+        userId: 'user123',
+        prescriptionList: [
+          {
+            id: '1',
+            name: 'Lisinopril 10mg',
+            dosage: '10mg',
+            frequency: 'Once daily'
+          },
+          {
+            id: '2',
+            name: 'Metformin 500mg',
+            dosage: '500mg',
+            frequency: 'Twice daily'
+          }
+        ],
+        userPreferences: {
+          language: 'en',
+          theme: 'light' as const,
+          notifications: true
+        }
+      };
+
+      const result = await PillClassifierViewManager.showPillClassifierViewWithProps(initialProperties);
+      console.log('Native module result with props:', result);
+      Alert.alert('Native Module with Props', `Success: ${result.message}`);
+    } catch (error) {
+      console.error('Native module error:', error);
+      Alert.alert('Native Module Error', `Error: ${error}`);
+    }
+  };
+
   const handleResults = (results: PillMatch[]) => {
     setLastResults(results);
     Alert.alert(
@@ -81,6 +117,12 @@ export default function App() {
       <TouchableOpacity style={styles.nativeButton} onPress={handleNativeModulePress}>
         <Text style={styles.nativeButtonText}>
           Open Native Module ({Platform.OS.toUpperCase()})
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.nativePropsButton} onPress={handleNativeModuleWithPropsPress}>
+        <Text style={styles.nativePropsButtonText}>
+          Open Native Module with Props ({Platform.OS.toUpperCase()})
         </Text>
       </TouchableOpacity>
 
@@ -149,6 +191,18 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   nativeButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  nativePropsButton: {
+    backgroundColor: '#007AFF',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginTop: 12,
+  },
+  nativePropsButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
