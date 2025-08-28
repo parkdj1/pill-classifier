@@ -1,25 +1,90 @@
 import React from 'react';
-import { View, Image, TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Image, TouchableOpacity, Text, StyleSheet, ActivityIndicator, ScrollView, FlatList } from 'react-native';
+
+interface PillMatch {
+  id: string;
+  name: string;
+  confidence: number;
+  description?: string;
+  imageUrl?: string;
+  dosage?: string;
+  manufacturer?: string;
+  color?: string;
+  shape?: string;
+  imprint?: string;
+}
 
 interface ResultsProps {
   photoPath: string;
   onRetake: () => void;
   onProcess?: () => void;
+  onManualInput?: () => void;
   isProcessing?: boolean;
-  results?: {
-    confidence: number;
-    label: string;
-    description?: string;
-  }[];
+  results?: PillMatch[];
 }
 
 export const Results: React.FC<ResultsProps> = ({
   photoPath,
   onRetake,
   onProcess,
+  onManualInput,
   isProcessing = false,
   results = []
 }) => {
+  const renderPillMatch = ({ item }: { item: PillMatch }) => (
+    <View style={styles.pillMatchCard}>
+      <View style={styles.pillMatchHeader}>
+        <View style={styles.pillImageContainer}>
+          {item.imageUrl ? (
+            <Image source={{ uri: item.imageUrl }} style={styles.pillImage} />
+          ) : (
+            <View style={[styles.pillPlaceholder, { backgroundColor: item.color || '#ddd' }]}>
+              <Text style={styles.pillPlaceholderText}>{item.name.charAt(0)}</Text>
+            </View>
+          )}
+        </View>
+        <View style={styles.pillInfo}>
+          <Text style={styles.pillName}>{item.name}</Text>
+          <Text style={styles.pillDosage}>{item.dosage}</Text>
+          {item.manufacturer && (
+            <Text style={styles.pillManufacturer}>{item.manufacturer}</Text>
+          )}
+        </View>
+        <View style={styles.confidenceContainer}>
+          <Text style={styles.confidenceText}>
+            {Math.round(item.confidence * 100)}%
+          </Text>
+          <View style={[styles.confidenceBar, { width: `${item.confidence * 100}%` }]} />
+        </View>
+      </View>
+      
+      {item.description && (
+        <Text style={styles.pillDescription}>{item.description}</Text>
+      )}
+      
+      <View style={styles.pillCharacteristics}>
+        {item.color && (
+          <View style={styles.characteristic}>
+            <Text style={styles.characteristicLabel}>Color:</Text>
+            <Text style={styles.characteristicValue}>{item.color}</Text>
+          </View>
+        )}
+        {item.shape && (
+          <View style={styles.characteristic}>
+            <Text style={styles.characteristicLabel}>Shape:</Text>
+            <Text style={styles.characteristicValue}>{item.shape}</Text>
+          </View>
+        )}
+        {item.imprint && (
+          <View style={styles.characteristic}>
+            <Text style={styles.characteristicLabel}>Imprint:</Text>
+            <Text style={styles.characteristicValue}>{item.imprint}</Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
@@ -30,22 +95,22 @@ export const Results: React.FC<ResultsProps> = ({
         {isProcessing ? (
           <View style={styles.processingContainer}>
             <ActivityIndicator size="large" color="#007AFF" />
-            <Text style={styles.processingText}>Processing image...</Text>
+            <Text style={styles.processingText}>Analyzing pill image...</Text>
           </View>
         ) : results.length > 0 ? (
           <View style={styles.resultsContainer}>
-            <Text style={styles.resultsTitle}>Classification Results</Text>
-            {results.map((result, index) => (
-              <View key={index} style={styles.resultItem}>
-                <Text style={styles.resultLabel}>{result.label}</Text>
-                <Text style={styles.resultConfidence}>
-                  {Math.round(result.confidence * 100)}% confidence
-                </Text>
-                {result.description && (
-                  <Text style={styles.resultDescription}>{result.description}</Text>
-                )}
-              </View>
-            ))}
+            <Text style={styles.resultsTitle}>Pill Matches</Text>
+            <Text style={styles.resultsSubtitle}>
+              Found {results.length} potential match{results.length !== 1 ? 'es' : ''}
+            </Text>
+            
+            <FlatList
+              data={results}
+              renderItem={renderPillMatch}
+              keyExtractor={(item) => item.id}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.resultsList}
+            />
           </View>
         ) : (
           <View style={styles.placeholderContainer}>
@@ -53,7 +118,7 @@ export const Results: React.FC<ResultsProps> = ({
               Photo captured successfully!
             </Text>
             <Text style={styles.placeholderSubtext}>
-              Tap "Process" to analyze the pill
+              Tap "Analyze" to identify the pill
             </Text>
           </View>
         )}
@@ -66,7 +131,13 @@ export const Results: React.FC<ResultsProps> = ({
         
         {!isProcessing && results.length === 0 && onProcess && (
           <TouchableOpacity style={styles.processButton} onPress={onProcess}>
-            <Text style={styles.processButtonText}>Process</Text>
+            <Text style={styles.processButtonText}>Analyze</Text>
+          </TouchableOpacity>
+        )}
+        
+        {!isProcessing && onManualInput && (
+          <TouchableOpacity style={styles.manualButton} onPress={onManualInput}>
+            <Text style={styles.manualButtonText}>Manual Input</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -80,7 +151,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   imageContainer: {
-    flex: 1,
+    height: 200,
     padding: 16,
   },
   image: {
@@ -122,42 +193,123 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   resultsTitle: {
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: 'bold',
     color: '#333',
+    marginBottom: 4,
+  },
+  resultsSubtitle: {
+    fontSize: 14,
+    color: '#666',
     marginBottom: 16,
   },
-  resultItem: {
+  resultsList: {
+    paddingBottom: 16,
+  },
+  pillMatchCard: {
     backgroundColor: '#f8f9fa',
+    borderRadius: 12,
     padding: 16,
-    borderRadius: 8,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#e9ecef',
+  },
+  pillMatchHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 12,
   },
-  resultLabel: {
+  pillImageContainer: {
+    width: 60,
+    height: 60,
+    marginRight: 12,
+  },
+  pillImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8,
+    resizeMode: 'cover',
+  },
+  pillPlaceholder: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  pillPlaceholderText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  pillInfo: {
+    flex: 1,
+  },
+  pillName: {
     fontSize: 16,
     fontWeight: '600',
     color: '#333',
-    marginBottom: 4,
+    marginBottom: 2,
   },
-  resultConfidence: {
+  pillDosage: {
     fontSize: 14,
+    color: '#007AFF',
+    marginBottom: 2,
+  },
+  pillManufacturer: {
+    fontSize: 12,
+    color: '#666',
+  },
+  confidenceContainer: {
+    alignItems: 'flex-end',
+  },
+  confidenceText: {
+    fontSize: 16,
+    fontWeight: 'bold',
     color: '#007AFF',
     marginBottom: 4,
   },
-  resultDescription: {
+  confidenceBar: {
+    height: 4,
+    backgroundColor: '#007AFF',
+    borderRadius: 2,
+    minWidth: 20,
+  },
+  pillDescription: {
     fontSize: 14,
     color: '#666',
+    marginBottom: 12,
+    lineHeight: 20,
+  },
+  pillCharacteristics: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  characteristic: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  characteristicLabel: {
+    fontSize: 12,
+    color: '#666',
+    marginRight: 4,
+  },
+  characteristicValue: {
+    fontSize: 12,
+    color: '#333',
+    fontWeight: '500',
   },
   actions: {
     flexDirection: 'row',
     padding: 16,
-    gap: 12,
+    gap: 8,
   },
   retakeButton: {
     flex: 1,
     backgroundColor: '#f8f9fa',
     paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#dee2e6',
@@ -165,20 +317,33 @@ const styles = StyleSheet.create({
   },
   retakeButtonText: {
     color: '#666',
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '500',
   },
   processButton: {
     flex: 1,
     backgroundColor: '#007AFF',
     paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: 'center',
   },
   processButtonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  manualButton: {
+    flex: 1,
+    backgroundColor: '#34C759',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  manualButtonText: {
+    color: '#fff',
+    fontSize: 14,
     fontWeight: '600',
   },
 });
