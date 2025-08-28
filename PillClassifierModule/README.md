@@ -244,6 +244,25 @@ Add the following to your `AndroidManifest.xml`:
 
 The library includes native modules for both iOS and Android that can present the pill classifier as a native view.
 
+### Installation and Setup
+
+1. **Install the package**:
+   ```bash
+   npm install @pill-classifier/module
+   ```
+
+2. **Link the native modules** (if using React Native CLI):
+   ```bash
+   npx react-native link @pill-classifier/module
+   ```
+
+3. **For iOS** (if using CocoaPods):
+   ```bash
+   cd ios && pod install
+   ```
+
+4. **For Android**: The module should be automatically included in your build.
+
 ### iOS Implementation
 The native module is implemented in Swift and uses:
 - `@objc` macros for React Native integration
@@ -258,6 +277,44 @@ The native module is implemented in Kotlin and uses:
 - `ReactRootView` for React Native component rendering
 - `Activity` for native presentation
 - Promise-based API for async operations
+
+### JavaScript Bundle Configuration
+
+The module includes a dedicated entry point for native modules:
+
+```javascript
+// Import the native module interface
+import { PillClassifierViewManager } from '@pill-classifier/module';
+
+// Use the native module
+try {
+  const result = await PillClassifierViewManager.showPillClassifierView();
+  console.log('Success:', result.message);
+} catch (error) {
+  console.error('Error:', error);
+}
+```
+
+### Troubleshooting
+
+If you encounter issues with the native modules:
+
+1. **Check module availability**:
+   ```javascript
+   import { NativeModules } from 'react-native';
+   console.log('Available modules:', Object.keys(NativeModules));
+   ```
+
+2. **Verify platform support**:
+   ```javascript
+   import { Platform } from 'react-native';
+   console.log('Platform:', Platform.OS);
+   ```
+
+3. **Check build configuration**:
+   - Ensure the module is properly linked
+   - Verify that the native code is included in your build
+   - Check that the JavaScript bundle is accessible
 
 ### Usage in Apps
 ```swift

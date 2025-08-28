@@ -10,6 +10,11 @@
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
+    "./native": {
+      "source": "./src/PillClassifierRootViewEntry.tsx",
+      "types": "./lib/typescript/src/PillClassifierRootViewEntry.d.ts",
+      "default": "./lib/module/PillClassifierRootViewEntry.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -36,6 +41,7 @@
   "scripts": {
     "example": "yarn workspace @pill-classifier/module-example",
     "test": "jest",
+    "test:native": "node test-native-module.js",
     "typecheck": "tsc",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",

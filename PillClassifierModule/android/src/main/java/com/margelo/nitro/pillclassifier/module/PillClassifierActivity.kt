@@ -57,10 +57,10 @@ class PillClassifierActivity : AppCompatActivity(), DefaultHardwareBackBtnHandle
     private fun setupReactRootView() {
         reactRootView = ReactRootView(this)
         
-        // Start the React Native app with the PillClassifierModule
+        // Start the React Native app with the PillClassifierRootView component
         reactRootView.startReactApplication(
             reactInstanceManager,
-            "PillClassifierModule", // This should match the app name in your React Native app
+            "PillClassifierRootView", // This should match the component name in JS
             null
         )
         

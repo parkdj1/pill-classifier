@@ -11,6 +11,9 @@ export { ManualInput } from './ManualInput';
 export { PillClassifierNavigator } from './PillClassifierNavigator';
 export { PillClassifierRootView } from './PillClassifierRootView';
 
+// Export native module entry point
+export { default as PillClassifierRootViewEntry } from './PillClassifierRootViewEntry';
+
 // Export native module interface
 export { default as PillClassifierViewManager } from './PillClassifierViewManager';
 

@@ -23,10 +23,10 @@ class PillClassifierViewManager: NSObject {
             return
         }
         
-        // Create the RCTRootView with the PillClassifierModule
+        // Create the RCTRootView with the PillClassifierRootView component
         let rootView = RCTRootView(
             bridge: bridge,
-            moduleName: "PillClassifierModule",
+            moduleName: "PillClassifierRootView", // This should match the component name in JS
             initialProperties: nil
         )
         

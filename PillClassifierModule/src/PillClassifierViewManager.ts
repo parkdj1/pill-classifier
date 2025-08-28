@@ -9,9 +9,18 @@ interface PillClassifierViewManagerInterface {
 
 const { PillClassifierViewManager } = NativeModules;
 
+// Check if the native module is available
+if (!PillClassifierViewManager) {
+  console.warn('PillClassifierViewManager native module is not available');
+}
+
 // Platform-specific implementation
 const PillClassifierViewManagerAPI: PillClassifierViewManagerInterface = {
   showPillClassifierView: () => {
+    if (!PillClassifierViewManager) {
+      return Promise.reject(new Error('PillClassifierViewManager native module is not available'));
+    }
+
     if (Platform.OS === 'ios') {
       return PillClassifierViewManager.showPillClassifierView();
     } else if (Platform.OS === 'android') {

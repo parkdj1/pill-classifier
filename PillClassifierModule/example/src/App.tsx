@@ -31,9 +31,12 @@ export default function App() {
 
   const handleNativeModulePress = async () => {
     try {
+      console.log('Attempting to call native module...');
       const result = await PillClassifierViewManager.showPillClassifierView();
+      console.log('Native module result:', result);
       Alert.alert('Native Module', `Success: ${result.message}`);
     } catch (error) {
+      console.error('Native module error:', error);
       Alert.alert('Native Module Error', `Error: ${error}`);
     }
   };
