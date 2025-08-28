@@ -57,11 +57,19 @@ class PillClassifierActivity : AppCompatActivity(), DefaultHardwareBackBtnHandle
     private fun setupReactRootView() {
         reactRootView = ReactRootView(this)
         
+        // Get initial properties from intent
+        val initialProperties = intent.getBundleExtra("initialProperties")
+        val props = if (initialProperties != null) {
+            Arguments.fromBundle(initialProperties)
+        } else {
+            null
+        }
+        
         // Start the React Native app with the PillClassifierRootView component
         reactRootView.startReactApplication(
             reactInstanceManager,
             "PillClassifierRootView", // This should match the component name in JS
-            null
+            props
         )
         
         setContentView(reactRootView)

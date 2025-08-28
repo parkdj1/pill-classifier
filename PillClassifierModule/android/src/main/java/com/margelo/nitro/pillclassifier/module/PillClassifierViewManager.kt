@@ -44,6 +44,33 @@ class PillClassifierViewManager(reactContext: ReactApplicationContext) : ReactCo
     }
 
     @ReactMethod
+    fun showPillClassifierViewWithProps(initialProperties: ReadableMap, promise: Promise) {
+        val activity = currentActivity
+        if (activity == null) {
+            promise.reject("ERROR", "Activity is null")
+            return
+        }
+
+        try {
+            // Create intent for the pill classifier activity
+            val intent = Intent(activity, PillClassifierActivity::class.java)
+            
+            // Convert ReadableMap to Bundle for passing to Activity
+            val bundle = Arguments.toBundle(initialProperties)
+            intent.putExtra("initialProperties", bundle)
+            
+            // Store the promise to resolve later
+            PillClassifierActivity.setPromise(promise)
+            
+            // Start the activity for result
+            activity.startActivityForResult(intent, REQUEST_CODE)
+            
+        } catch (e: Exception) {
+            promise.reject("ERROR", "Failed to start PillClassifierActivity: ${e.message}")
+        }
+    }
+
+    @ReactMethod
     fun addListener(eventName: String) {
         // Required for RN built in Event Emitter
     }
