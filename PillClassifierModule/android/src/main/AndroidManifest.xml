@@ -1,2 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- Camera permission for pill classification -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    
+    <!-- Internet permission for potential API calls -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    
+    <application>
+        <!-- Pill Classifier Activity -->
+        <activity
+            android:name=".PillClassifierActivity"
+            android:label="Pill Classifier"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+            android:exported="false" />
+            
+    </application>
+    
 </manifest>

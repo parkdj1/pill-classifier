@@ -1,4 +1,4 @@
-import { NativeModules } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 
 interface PillClassifierViewManagerInterface {
   showPillClassifierView(): Promise<{
@@ -9,10 +9,18 @@ interface PillClassifierViewManagerInterface {
 
 const { PillClassifierViewManager } = NativeModules;
 
-export const PillClassifierViewManagerAPI: PillClassifierViewManagerInterface = {
+// Platform-specific implementation
+const PillClassifierViewManagerAPI: PillClassifierViewManagerInterface = {
   showPillClassifierView: () => {
-    return PillClassifierViewManager.showPillClassifierView();
+    if (Platform.OS === 'ios') {
+      return PillClassifierViewManager.showPillClassifierView();
+    } else if (Platform.OS === 'android') {
+      return PillClassifierViewManager.showPillClassifierView();
+    } else {
+      return Promise.reject(new Error('Platform not supported'));
+    }
   },
 };
 
+export { PillClassifierViewManagerAPI as PillClassifierViewManager };
 export default PillClassifierViewManagerAPI;

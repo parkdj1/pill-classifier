@@ -51,6 +51,21 @@ import { PillClassifierNavigator } from '@pill-classifier/module';
 />
 ```
 
+#### Native Module (iOS & Android)
+
+```js
+import { PillClassifierViewManager } from '@pill-classifier/module';
+
+// Show pill classifier as a native modal/activity
+try {
+  const result = await PillClassifierViewManager.showPillClassifierView();
+  console.log('Native module result:', result);
+  // result: { success: true, message: "Pill Classifier view presented successfully" }
+} catch (error) {
+  console.error('Native module error:', error);
+}
+```
+
 #### Individual Components
 
 ```js
@@ -104,6 +119,11 @@ import { CameraView, Results, ManualInput } from '@pill-classifier/module';
 |------|------|---------|-------------|
 | `onResults` | `(results: PillMatch[]) => void` | `undefined` | Callback when classification results are ready |
 | `onError` | `(error: string) => void` | `undefined` | Callback when an error occurs |
+
+#### PillClassifierViewManager (iOS & Android)
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `showPillClassifierView()` | `Promise<{success: boolean, message: string}>` | Shows pill classifier as a native modal/activity |
 
 #### CameraView
 | Prop | Type | Default | Description |
@@ -183,6 +203,12 @@ interface PillCharacteristics {
 - State management for photo and results
 - Back navigation with proper state restoration
 
+### Native Platform Integration
+- **iOS**: Native Swift module with modal presentation
+- **Android**: Native Kotlin module with Activity presentation
+- **Cross-platform**: Unified TypeScript API for both platforms
+- **Promise-based API**: Async operations with proper error handling
+
 ## Example
 
 Check out the `example/` directory for a complete working example.
@@ -212,6 +238,36 @@ Add the following to your `Info.plist`:
 Add the following to your `AndroidManifest.xml`:
 ```xml
 <uses-permission android:name="android.permission.CAMERA" />
+```
+
+## Native Module Setup
+
+The library includes native modules for both iOS and Android that can present the pill classifier as a native view.
+
+### iOS Implementation
+The native module is implemented in Swift and uses:
+- `@objc` macros for React Native integration
+- `RCT_EXTERN` macros for method exposure
+- `RCTRootView` for React Native component rendering
+- Promise-based API for async operations
+
+### Android Implementation
+The native module is implemented in Kotlin and uses:
+- `ReactContextBaseJavaModule` for React Native integration
+- `@ReactMethod` annotations for method exposure
+- `ReactRootView` for React Native component rendering
+- `Activity` for native presentation
+- Promise-based API for async operations
+
+### Usage in Apps
+```swift
+// iOS - The module is automatically registered with React Native
+// No additional setup required
+```
+
+```kotlin
+// Android - The module is automatically registered with React Native
+// No additional setup required
 ```
 
 ## Contributing

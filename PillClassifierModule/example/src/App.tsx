@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet, Alert, TouchableOpacity, ScrollView } from 'react-native';
+import { Text, View, StyleSheet, Alert, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { multiply, PillClassifier, PillClassifierNavigator, PillClassifierViewManager } from '@pill-classifier/module';
 import { useState } from 'react';
 
@@ -65,18 +65,20 @@ export default function App() {
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <Text style={styles.title}>Pill Classifier Module</Text>
       <Text style={styles.result}>Multiply Result: {result}</Text>
-      
+
       <PillClassifier
         onPress={handlePillClassifierPress}
         title="Test Pill Classifier"
       />
-      
+
       <TouchableOpacity style={styles.cameraButton} onPress={handleCameraPress}>
         <Text style={styles.cameraButtonText}>Open Pill Classifier</Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.nativeButton} onPress={handleNativeModulePress}>
-        <Text style={styles.nativeButtonText}>Open Native Module (iOS)</Text>
+        <Text style={styles.nativeButtonText}>
+          Open Native Module ({Platform.OS.toUpperCase()})
+        </Text>
       </TouchableOpacity>
 
       {lastResults.length > 0 && (
