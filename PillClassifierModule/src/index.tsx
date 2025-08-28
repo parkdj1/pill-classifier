@@ -17,8 +17,21 @@ export { default as PillClassifierRootViewEntry } from './PillClassifierRootView
 // Export native module interface
 export { default as PillClassifierViewManager } from './PillClassifierViewManager';
 
+// Export service and types
+export { pillClassifierService } from './services/PillClassifierService';
+export { default as PillClassifierService } from './services/PillClassifierService';
+export type {
+  PillClassificationResponse,
+  PillMatch,
+  ManualInputData,
+  UploadImageRequest,
+  ManualInputRequest,
+  ApiError,
+} from './services/PillClassifierService';
+
 // Export types
 export type { Screen } from './PillClassifierNavigator';
+export type { InitialProperties } from './PillClassifierViewManager';
 
 const PillClassifierModuleHybridObject =
   NitroModules.createHybridObject<PillClassifierModule>('PillClassifierModule');
