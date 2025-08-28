@@ -10,14 +10,21 @@ class PillClassifierViewManager: NSObject {
         return true
     }
     
-    @objc
+    @ReactMethod
     func showPillClassifierView(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         DispatchQueue.main.async {
             self.presentPillClassifierView(resolve: resolve, reject: reject)
         }
     }
     
-    private func presentPillClassifierView(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+    @ReactMethod
+    func showPillClassifierViewWithProps(_ initialProperties: [String: Any], resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        DispatchQueue.main.async {
+            self.presentPillClassifierView(resolve: resolve, reject: reject, initialProperties: initialProperties)
+        }
+    }
+    
+    private func presentPillClassifierView(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock, initialProperties: [String: Any]? = nil) {
         guard let bridge = RCTBridge.current() else {
             reject("ERROR", "React Native bridge not available", nil)
             return
@@ -27,7 +34,7 @@ class PillClassifierViewManager: NSObject {
         let rootView = RCTRootView(
             bridge: bridge,
             moduleName: "PillClassifierRootView", // This should match the component name in JS
-            initialProperties: nil
+            initialProperties: initialProperties
         )
         
         // Create a view controller to present the root view
