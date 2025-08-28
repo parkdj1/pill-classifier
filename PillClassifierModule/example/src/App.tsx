@@ -1,5 +1,5 @@
 import { Text, View, StyleSheet, Alert, TouchableOpacity, ScrollView } from 'react-native';
-import { multiply, PillClassifier, PillClassifierNavigator } from '@pill-classifier/module';
+import { multiply, PillClassifier, PillClassifierNavigator, PillClassifierViewManager } from '@pill-classifier/module';
 import { useState } from 'react';
 
 const result = multiply(3, 7);
@@ -29,6 +29,15 @@ export default function App() {
     setShowCamera(true);
   };
 
+  const handleNativeModulePress = async () => {
+    try {
+      const result = await PillClassifierViewManager.showPillClassifierView();
+      Alert.alert('Native Module', `Success: ${result.message}`);
+    } catch (error) {
+      Alert.alert('Native Module Error', `Error: ${error}`);
+    }
+  };
+
   const handleResults = (results: PillMatch[]) => {
     setLastResults(results);
     Alert.alert(
@@ -56,14 +65,18 @@ export default function App() {
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <Text style={styles.title}>Pill Classifier Module</Text>
       <Text style={styles.result}>Multiply Result: {result}</Text>
-
+      
       <PillClassifier
         onPress={handlePillClassifierPress}
         title="Test Pill Classifier"
       />
-
+      
       <TouchableOpacity style={styles.cameraButton} onPress={handleCameraPress}>
         <Text style={styles.cameraButtonText}>Open Pill Classifier</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity style={styles.nativeButton} onPress={handleNativeModulePress}>
+        <Text style={styles.nativeButtonText}>Open Native Module (iOS)</Text>
       </TouchableOpacity>
 
       {lastResults.length > 0 && (
@@ -119,6 +132,18 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   cameraButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  nativeButton: {
+    backgroundColor: '#FF9500',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    marginTop: 12,
+  },
+  nativeButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',

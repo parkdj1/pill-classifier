@@ -9,6 +9,10 @@ export { Results } from './Results';
 export { PillClassifierCamera } from './PillClassifierCamera';
 export { ManualInput } from './ManualInput';
 export { PillClassifierNavigator } from './PillClassifierNavigator';
+export { PillClassifierRootView } from './PillClassifierRootView';
+
+// Export native module interface
+export { default as PillClassifierViewManager } from './PillClassifierViewManager';
 
 // Export types
 export type { Screen } from './PillClassifierNavigator';
