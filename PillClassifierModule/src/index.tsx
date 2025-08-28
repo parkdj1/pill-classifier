@@ -7,6 +7,11 @@ import type { PillClassifierModule } from './PillClassifierModule.nitro';
 export { CameraView } from './CameraView';
 export { Results } from './Results';
 export { PillClassifierCamera } from './PillClassifierCamera';
+export { ManualInput } from './ManualInput';
+export { PillClassifierNavigator } from './PillClassifierNavigator';
+
+// Export types
+export type { Screen } from './PillClassifierNavigator';
 
 const PillClassifierModuleHybridObject =
   NitroModules.createHybridObject<PillClassifierModule>('PillClassifierModule');

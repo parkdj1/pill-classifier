@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Image, TouchableOpacity, Text, StyleSheet, ActivityIndicator, ScrollView, FlatList } from 'react-native';
+import { View, Image, TouchableOpacity, Text, StyleSheet, ActivityIndicator, FlatList } from 'react-native';
 
 interface PillMatch {
   id: string;
@@ -57,11 +57,11 @@ export const Results: React.FC<ResultsProps> = ({
           <View style={[styles.confidenceBar, { width: `${item.confidence * 100}%` }]} />
         </View>
       </View>
-      
+
       {item.description && (
         <Text style={styles.pillDescription}>{item.description}</Text>
       )}
-      
+
       <View style={styles.pillCharacteristics}>
         {item.color && (
           <View style={styles.characteristic}>
@@ -90,7 +90,7 @@ export const Results: React.FC<ResultsProps> = ({
       <View style={styles.imageContainer}>
         <Image source={{ uri: `file://${photoPath}` }} style={styles.image} />
       </View>
-      
+
       <View style={styles.content}>
         {isProcessing ? (
           <View style={styles.processingContainer}>
@@ -103,7 +103,7 @@ export const Results: React.FC<ResultsProps> = ({
             <Text style={styles.resultsSubtitle}>
               Found {results.length} potential match{results.length !== 1 ? 'es' : ''}
             </Text>
-            
+
             <FlatList
               data={results}
               renderItem={renderPillMatch}
@@ -128,13 +128,13 @@ export const Results: React.FC<ResultsProps> = ({
         <TouchableOpacity style={styles.retakeButton} onPress={onRetake}>
           <Text style={styles.retakeButtonText}>Retake Photo</Text>
         </TouchableOpacity>
-        
+
         {!isProcessing && results.length === 0 && onProcess && (
           <TouchableOpacity style={styles.processButton} onPress={onProcess}>
             <Text style={styles.processButtonText}>Analyze</Text>
           </TouchableOpacity>
         )}
-        
+
         {!isProcessing && onManualInput && (
           <TouchableOpacity style={styles.manualButton} onPress={onManualInput}>
             <Text style={styles.manualButtonText}>Manual Input</Text>

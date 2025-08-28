@@ -1,11 +1,25 @@
-import { Text, View, StyleSheet, Alert, TouchableOpacity } from 'react-native';
-import { multiply, PillClassifier, PillClassifierCamera } from '@pill-classifier/module';
+import { Text, View, StyleSheet, Alert, TouchableOpacity, ScrollView } from 'react-native';
+import { multiply, PillClassifier, PillClassifierNavigator } from '@pill-classifier/module';
 import { useState } from 'react';
 
 const result = multiply(3, 7);
 
+interface PillMatch {
+  id: string;
+  name: string;
+  confidence: number;
+  description?: string;
+  imageUrl?: string;
+  dosage?: string;
+  manufacturer?: string;
+  color?: string;
+  shape?: string;
+  imprint?: string;
+}
+
 export default function App() {
   const [showCamera, setShowCamera] = useState(false);
+  const [lastResults, setLastResults] = useState<PillMatch[]>([]);
 
   const handlePillClassifierPress = () => {
     Alert.alert('Pill Classifier', 'Button pressed! Module is working correctly.');
@@ -15,10 +29,11 @@ export default function App() {
     setShowCamera(true);
   };
 
-  const handleResults = (results: Array<{ confidence: number; label: string; description?: string }>) => {
+  const handleResults = (results: PillMatch[]) => {
+    setLastResults(results);
     Alert.alert(
       'Classification Results',
-      `Found: ${results[0]?.label} (${Math.round(results[0]?.confidence * 100)}% confidence)`
+      `Found ${results.length} potential matches!\nTop match: ${results[0]?.name || 'Unknown'} (${Math.round((results[0]?.confidence || 0) * 100)}% confidence)`
     );
     setShowCamera(false);
   };
@@ -30,7 +45,7 @@ export default function App() {
 
   if (showCamera) {
     return (
-      <PillClassifierCamera
+      <PillClassifierNavigator
         onResults={handleResults}
         onError={handleError}
       />
@@ -38,7 +53,7 @@ export default function App() {
   }
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <Text style={styles.title}>Pill Classifier Module</Text>
       <Text style={styles.result}>Multiply Result: {result}</Text>
 
@@ -48,27 +63,53 @@ export default function App() {
       />
 
       <TouchableOpacity style={styles.cameraButton} onPress={handleCameraPress}>
-        <Text style={styles.cameraButtonText}>Open Camera</Text>
+        <Text style={styles.cameraButtonText}>Open Pill Classifier</Text>
       </TouchableOpacity>
-    </View>
+
+      {lastResults.length > 0 && (
+        <View style={styles.resultsContainer}>
+          <Text style={styles.resultsTitle}>Last Results</Text>
+          {lastResults.slice(0, 2).map((result, index) => (
+            <View key={result.id} style={styles.resultItem}>
+              <Text style={styles.resultName}>{result.name}</Text>
+              <Text style={styles.resultConfidence}>
+                {Math.round(result.confidence * 100)}% confidence
+              </Text>
+              {result.dosage && (
+                <Text style={styles.resultDetails}>Dosage: {result.dosage}</Text>
+              )}
+              {result.manufacturer && (
+                <Text style={styles.resultDetails}>Manufacturer: {result.manufacturer}</Text>
+              )}
+            </View>
+          ))}
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#f8f9fa',
+  },
+  contentContainer: {
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+    minHeight: '100%',
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
+    color: '#333',
   },
   result: {
     fontSize: 16,
     marginBottom: 30,
+    color: '#666',
   },
   cameraButton: {
     backgroundColor: '#34C759',
@@ -81,5 +122,47 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  resultsContainer: {
+    marginTop: 30,
+    width: '100%',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  resultsTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 12,
+  },
+  resultItem: {
+    backgroundColor: '#f8f9fa',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  resultName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 4,
+  },
+  resultConfidence: {
+    fontSize: 14,
+    color: '#007AFF',
+    marginBottom: 4,
+  },
+  resultDetails: {
+    fontSize: 12,
+    color: '#666',
   },
 });

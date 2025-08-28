@@ -39,36 +39,55 @@ import { PillClassifier } from '@pill-classifier/module';
 />
 ```
 
-#### Camera Components
+#### Complete Pill Classification Flow
 
 ```js
-import { PillClassifierCamera, CameraView, Results } from '@pill-classifier/module';
+import { PillClassifierNavigator } from '@pill-classifier/module';
 
-// Complete camera flow with automatic results handling
-<PillClassifierCamera
+// Complete flow with camera, results, and manual input
+<PillClassifierNavigator
   onResults={(results) => console.log('Classification results:', results)}
-  onError={(error) => console.error('Camera error:', error)}
+  onError={(error) => console.error('Error:', error)}
 />
+```
 
-// Individual camera view
+#### Individual Components
+
+```js
+import { CameraView, Results, ManualInput } from '@pill-classifier/module';
+
+// Camera view
 <CameraView
   onPhotoTaken={(photoPath) => console.log('Photo taken:', photoPath)}
   onError={(error) => console.error('Camera error:', error)}
 />
 
-// Results view
+// Results view with pill matches
 <Results
   photoPath="/path/to/photo.jpg"
   onRetake={() => console.log('Retake photo')}
   onProcess={() => console.log('Process photo')}
+  onManualInput={() => console.log('Open manual input')}
   isProcessing={false}
   results={[
     {
+      id: '1',
+      name: 'Aspirin 325mg',
       confidence: 0.85,
-      label: 'Aspirin 325mg',
-      description: 'Common pain reliever and blood thinner'
+      description: 'Common pain reliever and blood thinner',
+      dosage: '325mg',
+      manufacturer: 'Bayer',
+      color: 'White',
+      shape: 'Round',
+      imprint: 'BAYER CROSS'
     }
   ]}
+/>
+
+// Manual input form
+<ManualInput
+  onSubmit={(characteristics) => console.log('Manual input:', characteristics)}
+  onBack={() => console.log('Go back')}
 />
 ```
 
@@ -80,10 +99,10 @@ import { PillClassifierCamera, CameraView, Results } from '@pill-classifier/modu
 | `onPress` | `() => void` | `undefined` | Callback function when button is pressed |
 | `title` | `string` | `'Pill Classifier'` | Text to display on the button |
 
-#### PillClassifierCamera
+#### PillClassifierNavigator
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `onResults` | `(results: Array<{confidence: number, label: string, description?: string}>) => void` | `undefined` | Callback when classification results are ready |
+| `onResults` | `(results: PillMatch[]) => void` | `undefined` | Callback when classification results are ready |
 | `onError` | `(error: string) => void` | `undefined` | Callback when an error occurs |
 
 #### CameraView
@@ -98,8 +117,71 @@ import { PillClassifierCamera, CameraView, Results } from '@pill-classifier/modu
 | `photoPath` | `string` | **Required** | Path to the captured photo |
 | `onRetake` | `() => void` | **Required** | Callback to retake photo |
 | `onProcess` | `() => void` | `undefined` | Callback to process the photo |
+| `onManualInput` | `() => void` | `undefined` | Callback to open manual input |
 | `isProcessing` | `boolean` | `false` | Whether the image is being processed |
-| `results` | `Array<{confidence: number, label: string, description?: string}>` | `[]` | Classification results |
+| `results` | `PillMatch[]` | `[]` | Classification results |
+
+#### ManualInput
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `onSubmit` | `(characteristics: PillCharacteristics) => void` | **Required** | Callback when form is submitted |
+| `onBack` | `() => void` | **Required** | Callback to go back |
+
+### Data Types
+
+#### PillMatch
+```typescript
+interface PillMatch {
+  id: string;
+  name: string;
+  confidence: number;
+  description?: string;
+  imageUrl?: string;
+  dosage?: string;
+  manufacturer?: string;
+  color?: string;
+  shape?: string;
+  imprint?: string;
+}
+```
+
+#### PillCharacteristics
+```typescript
+interface PillCharacteristics {
+  color: string;
+  shape: string;
+  imprint: string;
+  size: string;
+  dosage: string;
+  manufacturer: string;
+  description: string;
+}
+```
+
+## Features
+
+### Camera Functionality
+- High-performance camera capture using `react-native-vision-camera`
+- Automatic permission handling
+- Photo capture with quality optimization
+- Error handling for camera issues
+
+### Results Display
+- Beautiful pill match cards with images and confidence scores
+- Detailed pill information (dosage, manufacturer, characteristics)
+- Visual confidence indicators
+- Support for multiple matches
+
+### Manual Input
+- Comprehensive form for entering pill characteristics
+- Required field validation (color, shape, imprint)
+- Optional fields for additional details
+- Keyboard-aware interface
+
+### Navigation
+- Seamless flow between camera, results, and manual input
+- State management for photo and results
+- Back navigation with proper state restoration
 
 ## Example
 
